@@ -1,5 +1,33 @@
 const DEFAULT_BLOCKED = ["instagram.com", "reddit.com", "x.com", "twitter.com", "youtube.com", "youtu.be"];
 
+// Hidden, always-on adult blocklist. Not shown in the popup and cannot be bypassed.
+const ADULT_DOMAINS = [
+  "pornhub.com", "redgifs.com", "xvideos.com", "xnxx.com", "xhamster.com", "youporn.com",
+  "redtube.com", "spankbang.com", "eporner.com", "tube8.com", "beeg.com", "motherless.com",
+  "porn.com", "hqporner.com", "txxx.com", "hclips.com", "tnaflix.com", "thumbzilla.com",
+  "brazzers.com", "onlyfans.com", "fansly.com", "chaturbate.com", "stripchat.com",
+  "bongacams.com", "livejasmin.com", "cam4.com", "camsoda.com", "erome.com", "fapello.com",
+  "nhentai.net", "e-hentai.org", "hanime.tv", "rule34.paheal.net", "porntrex.com",
+  "daftsex.com", "sxyprn.com", "4tube.com", "porn300.com", "pornone.com", "fuq.com",
+  "ixxx.com", "xxxbunker.com", "drtuber.com", "sunporno.com", "vporn.com", "pornpics.com",
+  "imagefap.com", "literotica.com", "efukt.com", "heavy-r.com"
+];
+// Entire adult top-level domains (covers ok.xxx, rule34.xxx and similar)
+const ADULT_TLDS = ["xxx", "porn", "sex", "adult"];
+const ADULT_RULE_ID_START = 5000;
+
+function getAdultRegexFilters() {
+  const domainFilters = ADULT_DOMAINS.map(d => `^https?://([^/]*\\.)?${d.replace(/\./g, "\\.")}([/:]|$)`);
+  const tldFilters = ADULT_TLDS.map(t => `^https?://[^/]*\\.${t}([/:]|$)`);
+  return [...domainFilters, ...tldFilters];
+}
+
+function isAdultHost(hostname) {
+  const host = hostname.toLowerCase().replace(/^www\./, "");
+  if (ADULT_TLDS.some(t => host.endsWith("." + t))) return true;
+  return ADULT_DOMAINS.some(d => host === d || host.endsWith("." + d));
+}
+
 // Hash function to generate a unique, deterministic rule ID for any domain (for session bypass rules)
 function getRuleIdForDomain(domain) {
   let hash = 0;
@@ -31,6 +59,17 @@ function setupDynamicRules() {
           resourceTypes: ["main_frame"]
         }
       };
+    });
+
+    // Hidden, always-on adult rules. Priority 10 so no bypass rule can override them.
+    const focusUrl = `chrome-extension://${extensionId}/focus.html?target=\\0`;
+    getAdultRegexFilters().forEach((regexFilter, i) => {
+      rules.push({
+        id: ADULT_RULE_ID_START + i,
+        priority: 10,
+        action: { type: "redirect", redirect: { regexSubstitution: focusUrl } },
+        condition: { regexFilter, resourceTypes: ["main_frame"] }
+      });
     });
 
     chrome.declarativeNetRequest.getDynamicRules((existingRules) => {
@@ -246,6 +285,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       urlDomain = urlObj.hostname.replace("www.", "");
     } catch (e) {
       urlDomain = url;
+    }
+
+    if (isAdultHost(urlDomain)) {
+      sendResponse({ shouldBlock: true, adult: true });
+      return;
     }
 
     chrome.storage.local.get({ blockedDomains: DEFAULT_BLOCKED }, (result) => {

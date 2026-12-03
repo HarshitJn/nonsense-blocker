@@ -13,7 +13,8 @@ chrome.runtime.sendMessage({ action: "checkBlocked", url: window.location.href }
 
   if (response && response.shouldBlock) {
     // Redirect to the Pause Screen
-    const redirectUrl = chrome.runtime.getURL(`blocked.html?target=${encodeURIComponent(window.location.href)}`);
+    const page = response.adult ? "focus.html" : "blocked.html";
+    const redirectUrl = chrome.runtime.getURL(`${page}?target=${encodeURIComponent(window.location.href)}`);
     window.location.replace(redirectUrl);
   } else {
     // Allowed: reveal the page content

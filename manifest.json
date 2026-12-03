@@ -31,7 +31,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "blocked.html"
+        "blocked.html",
+        "focus.html"
       ],
       "matches": [
         "<all_urls>"

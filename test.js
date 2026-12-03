@@ -136,4 +136,44 @@ for (const dom of domainsToTest) {
 }
 console.log("✅ Hash function is deterministic and within valid Chrome rule ID bounds.");
 
+// Test Case 4: Hidden adult blocklist
+console.log("\n[Test 4] Validating hidden adult blocklist...");
+{
+  const bg = fs.readFileSync('background.js', 'utf8');
+  const sandbox = {};
+  const extract = (name) => {
+    const m = bg.match(new RegExp(`const ${name} = (\\[[\\s\\S]*?\\]);`));
+    assert.ok(m, `${name} missing in background.js`);
+    return eval(m[1]);
+  };
+  const adultDomains = extract('ADULT_DOMAINS');
+  const adultTlds = extract('ADULT_TLDS');
+  ['pornhub.com', 'redgifs.com', 'xvideos.com'].forEach(d =>
+    assert.ok(adultDomains.includes(d), `${d} must be in ADULT_DOMAINS`));
+  assert.ok(adultTlds.includes('xxx'), '.xxx TLD must be blocked');
+
+  const filters = [
+    ...adultDomains.map(d => `^https?://([^/]*\\.)?${d.replace(/\./g, "\\.")}([/:]|$)`),
+    ...adultTlds.map(t => `^https?://[^/]*\\.${t}([/:]|$)`)
+  ].map(f => new RegExp(f));
+  const hit = (u) => filters.some(r => r.test(u));
+
+  ['https://ok.xxx/', 'https://www.pornhub.com/view', 'https://redgifs.com/watch/x',
+   'https://rule34.xxx/index.php', 'https://m.xhamster.com/'].forEach(u =>
+    assert.ok(hit(u), `Adult URL should be blocked: ${u}`));
+  ['https://google.com/', 'https://xxx.example.com/', 'https://github.com/xxx',
+   'https://www.youtube.com/watch?v=1'].forEach(u =>
+    assert.ok(!hit(u), `Non-adult URL should not be blocked: ${u}`));
+
+  // Must never show up in the popup UI
+  const popupSrc = fs.readFileSync('popup.js', 'utf8') + fs.readFileSync('popup.html', 'utf8');
+  ['pornhub', 'redgifs', 'xvideos', '.xxx'].forEach(k =>
+    assert.ok(!popupSrc.includes(k), `Adult entry "${k}" leaked into popup`));
+
+  assert.ok(fs.existsSync('focus.html') && fs.existsSync('focus.js'), 'focus page missing');
+  const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+  assert.ok(manifest.web_accessible_resources[0].resources.includes('focus.html'), 'focus.html must be web accessible');
+}
+console.log("✅ Adult blocklist is hidden, covers domains + adult TLDs, and doesn't over-block.");
+
 console.log("\n🎉 All unit tests passed successfully!");

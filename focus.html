@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nah. Not today.</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif; color: #f8fafc;
+      background: radial-gradient(ellipse at top, #1e1b4b, #0f172a 60%, #020617);
+    }
+    .wrap { max-width: 760px; width: 92%; padding: 2rem 0; }
+    h1 { font-size: 2.2rem; margin: 0 0 0.3rem; text-align: center; }
+    .sub { text-align: center; color: #94a3b8; margin-bottom: 1.8rem; }
+    .lines { display: grid; gap: 0.7rem; margin-bottom: 2rem; }
+    .line {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 0.9rem 1.1rem; font-size: 1.05rem; line-height: 1.45;
+    }
+    h2 { font-size: 1.1rem; color: #a5b4fc; text-transform: uppercase; letter-spacing: .06em; }
+    .videos { display: grid; gap: 0.6rem; }
+    .video {
+      display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #f8fafc;
+      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(236,72,153,0.12));
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0.8rem 1rem;
+      cursor: pointer; transition: transform .15s ease;
+    }
+    .video:hover { transform: translateY(-2px); }
+    .shuffle {
+      margin-top: 1rem; background: none; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1;
+      padding: 0.5rem 1rem; border-radius: 10px; cursor: pointer; font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🌙 Nah. Not today.</h1>
+    <p class="sub">This one doesn't get a "proceed" button.</p>
+    <div class="lines" id="lines"></div>
+    <h2>Do this instead 🎧</h2>
+    <div class="videos" id="videos"></div>
+    <button class="shuffle" id="shuffle">🔀 Shuffle</button>
+  </div>
+  <script src="focus.js"></script>
+</body>
+</html>
