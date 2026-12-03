@@ -3,6 +3,7 @@
   "name": "Nonsense Blocker - No Scroll!",
   "version": "1",
   "description": "Blocks distracting websites locally.",
+  "incognito": "split",
   "permissions": [
     "declarativeNetRequest",
     "alarms",
