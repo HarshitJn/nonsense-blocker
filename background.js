@@ -14,17 +14,21 @@ const ADULT_DOMAINS = [
 ];
 // Entire adult top-level domains (covers ok.xxx, rule34.xxx and similar)
 const ADULT_TLDS = ["xxx", "porn", "sex", "adult"];
+// Any hostname containing these is blocked (catches mirrors like okxxx1.com, pornhub-clone.net)
+const ADULT_KEYWORDS = ["xxx", "porn", "hentai", "xnxx", "xvideo", "xhamster", "redgif", "spankbang", "onlyfans", "nsfw", "milf", "camgirl", "fapello"];
 const ADULT_RULE_ID_START = 5000;
 
 function getAdultRegexFilters() {
   const domainFilters = ADULT_DOMAINS.map(d => `^https?://([^/]*\\.)?${d.replace(/\./g, "\\.")}([/:]|$)`);
   const tldFilters = ADULT_TLDS.map(t => `^https?://[^/]*\\.${t}([/:]|$)`);
-  return [...domainFilters, ...tldFilters];
+  const keywordFilter = `^https?://[^/?#]*(${ADULT_KEYWORDS.join("|")})`;
+  return [...domainFilters, ...tldFilters, keywordFilter];
 }
 
 function isAdultHost(hostname) {
   const host = hostname.toLowerCase().replace(/^www\./, "");
   if (ADULT_TLDS.some(t => host.endsWith("." + t))) return true;
+  if (ADULT_KEYWORDS.some(k => host.includes(k))) return true;
   return ADULT_DOMAINS.some(d => host === d || host.endsWith("." + d));
 }
 

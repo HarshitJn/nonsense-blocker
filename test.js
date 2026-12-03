@@ -152,17 +152,20 @@ console.log("\n[Test 4] Validating hidden adult blocklist...");
     assert.ok(adultDomains.includes(d), `${d} must be in ADULT_DOMAINS`));
   assert.ok(adultTlds.includes('xxx'), '.xxx TLD must be blocked');
 
+  const adultKeywords = extract('ADULT_KEYWORDS');
   const filters = [
     ...adultDomains.map(d => `^https?://([^/]*\\.)?${d.replace(/\./g, "\\.")}([/:]|$)`),
-    ...adultTlds.map(t => `^https?://[^/]*\\.${t}([/:]|$)`)
+    ...adultTlds.map(t => `^https?://[^/]*\\.${t}([/:]|$)`),
+    `^https?://[^/?#]*(${adultKeywords.join("|")})`
   ].map(f => new RegExp(f));
   const hit = (u) => filters.some(r => r.test(u));
 
   ['https://ok.xxx/', 'https://www.pornhub.com/view', 'https://redgifs.com/watch/x',
-   'https://rule34.xxx/index.php', 'https://m.xhamster.com/'].forEach(u =>
+   'https://rule34.xxx/index.php', 'https://m.xhamster.com/',
+   'https://okxxx1.com/video/729981/', 'https://xxx.example.com/', 'https://best-porn-site.net/'].forEach(u =>
     assert.ok(hit(u), `Adult URL should be blocked: ${u}`));
-  ['https://google.com/', 'https://xxx.example.com/', 'https://github.com/xxx',
-   'https://www.youtube.com/watch?v=1'].forEach(u =>
+  ['https://google.com/', 'https://github.com/xxx', 'https://google.com/search?q=porn',
+   'https://www.youtube.com/watch?v=1', 'https://sussex.ac.uk/'].forEach(u =>
     assert.ok(!hit(u), `Non-adult URL should not be blocked: ${u}`));
 
   // Must never show up in the popup UI
